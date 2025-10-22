@@ -1,7 +1,7 @@
 // src/pages/StockManagement.jsx
 import React, { useState, useEffect } from 'react';
 import { useStock } from '../context/StockContext';
-import { Plus, Trash2, Edit, Package, IndianRupee, Box } from 'lucide-react';
+import { Plus, Trash2, Edit, Package, IndianRupee, Box, Loader } from 'lucide-react';
 import axios from 'axios';
 import './StockManagement.css';
 
@@ -15,6 +15,7 @@ const StockManagement = () => {
   const [editingItem, setEditingItem] = useState(null);
   const [editForm, setEditForm] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false); // New state for save button loading
   const [error, setError] = useState('');
 
   // API base URL
@@ -124,6 +125,7 @@ const StockManagement = () => {
     }
 
     try {
+      setSaving(true); // Start loading
       const itemToSave = {
         name: newItem.name.trim(),
         description: newItem.description.trim(),
@@ -149,6 +151,8 @@ const StockManagement = () => {
     } catch (err) {
       // Error is already handled in context
       console.error('Error adding item:', err);
+    } finally {
+      setSaving(false); // Stop loading regardless of success or error
     }
   };
 
@@ -205,6 +209,7 @@ const StockManagement = () => {
     }
 
     try {
+      setSaving(true); // Start loading for edit save
       const itemToUpdate = {
         name: editForm.name.trim(),
         description: editForm.description,
@@ -224,6 +229,8 @@ const StockManagement = () => {
       alert('Item updated successfully!');
     } catch (err) {
       console.error('Error updating item:', err);
+    } finally {
+      setSaving(false); // Stop loading
     }
   };
 
@@ -296,7 +303,7 @@ const StockManagement = () => {
                 onChange={(e) => setNewItem(prev => ({ ...prev, name: e.target.value }))}
                 className="form-input"
                 placeholder="e.g., Chocolate, Vanilla, Strawberry"
-                disabled={loading}
+                disabled={saving || loading}
               />
             </div>
 
@@ -309,7 +316,7 @@ const StockManagement = () => {
                 onChange={(e) => setNewItem(prev => ({ ...prev, description: e.target.value }))}
                 className="form-textarea"
                 placeholder="e.g., Creamy vanilla flavor with natural ingredients"
-                disabled={loading}
+                disabled={saving || loading}
                 rows="3"
               />
             </div>
@@ -323,7 +330,7 @@ const StockManagement = () => {
                   type="button"
                   onClick={addVariant}
                   className="add-variant-btn"
-                  disabled={loading}
+                  disabled={saving || loading}
                 >
                   <Plus className="btn-icon" />
                   <span>Add Variant</span>
@@ -340,7 +347,7 @@ const StockManagement = () => {
                           type="button"
                           onClick={() => removeVariant(index)}
                           className="remove-variant-btn"
-                          disabled={loading}
+                          disabled={saving || loading}
                         >
                           <Trash2 className="btn-icon" />
                         </button>
@@ -355,7 +362,7 @@ const StockManagement = () => {
                           value={variant.variant_name}
                           onChange={(e) => updateVariant(index, 'variant_name', e.target.value)}
                           className="variant-input"
-                          disabled={loading}
+                          disabled={saving || loading}
                         />
                       </div>
                       <div className="variant-field">
@@ -368,7 +375,7 @@ const StockManagement = () => {
                           className="variant-input"
                           min="0"
                           step="0.01"
-                          disabled={loading}
+                          disabled={saving || loading}
                         />
                       </div>
                       <div className="variant-field">
@@ -381,7 +388,7 @@ const StockManagement = () => {
                           className="variant-input"
                           min="0"
                           step="0.01"
-                          disabled={loading}
+                          disabled={saving || loading}
                         />
                       </div>
                       <div className="variant-field">
@@ -393,7 +400,7 @@ const StockManagement = () => {
                           onChange={(e) => updateVariant(index, 'quantity', e.target.value)}
                           className="variant-input"
                           min="0"
-                          disabled={loading}
+                          disabled={saving || loading}
                         />
                       </div>
                     </div>
@@ -405,9 +412,16 @@ const StockManagement = () => {
             <button
               onClick={handleSaveItem}
               className="save-btn primary-btn"
-              disabled={loading}
+              disabled={saving || loading}
             >
-              {loading ? 'Saving...' : 'Add Item to Stock'}
+              {saving ? (
+                <>
+                  <Loader className="btn-loader" />
+                  Adding to Stock...
+                </>
+              ) : (
+                'Add Item to Stock'
+              )}
             </button>
           </div>
         </div>
@@ -449,7 +463,7 @@ const StockManagement = () => {
                       <button
                         onClick={() => handleEditItem(item)}
                         className="action-btn edit-btn"
-                        disabled={loading}
+                        disabled={saving || loading}
                         title="Edit Item"
                       >
                         <Edit className="btn-icon" />
@@ -457,7 +471,7 @@ const StockManagement = () => {
                       <button
                         onClick={() => handleDeleteItem(item.id)}
                         className="action-btn delete-btn"
-                        disabled={loading}
+                        disabled={saving || loading}
                         title="Delete Item"
                       >
                         <Trash2 className="btn-icon" />
@@ -524,6 +538,7 @@ const StockManagement = () => {
                     onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
                     className="form-input"
                     placeholder="e.g., Chocolate, Vanilla, Strawberry"
+                    disabled={saving}
                   />
                 </div>
 
@@ -537,6 +552,7 @@ const StockManagement = () => {
                     className="form-textarea"
                     placeholder="e.g., Creamy vanilla flavor with natural ingredients"
                     rows="3"
+                    disabled={saving}
                   />
                 </div>
 
@@ -549,6 +565,7 @@ const StockManagement = () => {
                       type="button"
                       onClick={addEditVariant}
                       className="add-variant-btn"
+                      disabled={saving}
                     >
                       <Plus className="btn-icon" />
                       <span>Add Variant</span>
@@ -565,6 +582,7 @@ const StockManagement = () => {
                               type="button"
                               onClick={() => removeEditVariant(index)}
                               className="remove-variant-btn"
+                              disabled={saving}
                             >
                               <Trash2 className="btn-icon" />
                             </button>
@@ -579,6 +597,7 @@ const StockManagement = () => {
                               value={variant.variant_name}
                               onChange={(e) => updateEditVariant(index, 'variant_name', e.target.value)}
                               className="variant-input"
+                              disabled={saving}
                             />
                           </div>
                           <div className="variant-field">
@@ -591,6 +610,7 @@ const StockManagement = () => {
                               className="variant-input"
                               min="0"
                               step="0.01"
+                              disabled={saving}
                             />
                           </div>
                           <div className="variant-field">
@@ -603,6 +623,7 @@ const StockManagement = () => {
                               className="variant-input"
                               min="0"
                               step="0.01"
+                              disabled={saving}
                             />
                           </div>
                           <div className="variant-field">
@@ -614,6 +635,7 @@ const StockManagement = () => {
                               onChange={(e) => updateEditVariant(index, 'quantity', e.target.value)}
                               className="variant-input"
                               min="0"
+                              disabled={saving}
                             />
                           </div>
                         </div>
@@ -624,11 +646,18 @@ const StockManagement = () => {
               </div>
             </div>
             <div className="modal-footer">
-              <button onClick={cancelEdit} className="cancel-btn">
+              <button onClick={cancelEdit} className="cancel-btn" disabled={saving}>
                 Cancel
               </button>
-              <button onClick={handleSaveEdit} className="save-btn primary-btn">
-                Save Changes
+              <button onClick={handleSaveEdit} className="save-btn primary-btn" disabled={saving}>
+                {saving ? (
+                  <>
+                    <Loader className="btn-loader" />
+                    Saving Changes...
+                  </>
+                ) : (
+                  'Save Changes'
+                )}
               </button>
             </div>
           </div>
