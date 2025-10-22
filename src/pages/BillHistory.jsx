@@ -293,6 +293,54 @@ const BillHistory = () => {
 
   const { subtotal: editSubtotal, total: editTotal } = calculateEditTotals();
 
+  const downloadBillAsText = (bill) => {
+    const billText = generateBillText(bill);
+    const blob = new Blob([billText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Bill-${bill.bill_no}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const generateBillText = (bill) => {
+    const subtotal = calculateSubtotal(bill);
+    const discount = parseFloat(bill.total_discount || 0);
+    const total = parseFloat(bill.total_amount);
+    
+    return `
+     ICE BAY
+===================
+Ice Cream Parlor & Cafe
+
+BILL INVOICE
+===========
+
+Bill Number: ${bill.bill_no}
+Date: ${formatDate(bill.created_at)}
+
+ITEMS:
+------
+
+${bill.bill_items.map(item => 
+  `${item.item_variants.items.name} - ${item.item_variants.variant_name}
+  Qty: ${item.quantity} x ₹${parseFloat(item.price).toFixed(2)} = ₹${parseFloat(item.sub_total).toFixed(2)}`
+).join('\n\n')}
+
+SUMMARY:
+--------
+Subtotal: ₹${subtotal.toFixed(2)}
+${discount > 0 ? `Discount: -₹${discount.toFixed(2)}\n` : ''}
+Total Amount: ₹${total.toFixed(2)}
+
+Thank you for your Purchase!
+This is a computer generated invoice.
+  `.trim();
+  };
+
   return (
     <div className="bill-history">
       <div className="bill-history-header">
@@ -433,6 +481,7 @@ const BillHistory = () => {
                         <Trash2 className="btn-icon" />
                       </button>
                       <button
+                        onClick={() => downloadBillAsText(bill)}
                         className="action-btn download-btn"
                         title="Download Bill"
                       >
@@ -562,9 +611,12 @@ const BillHistory = () => {
               >
                 Close
               </button>
-              <button className="download-bill-btn">
-                <Download className="btn-icon" />
-                Download Bill
+              <button 
+                  onClick={() => downloadBillAsText(selectedBill)} 
+                  className="download-bill-btn"
+                >
+                  <Download className="btn-icon" />
+                  Download Bill
               </button>
             </div>
           </div>
