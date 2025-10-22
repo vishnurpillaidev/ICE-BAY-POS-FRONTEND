@@ -40,7 +40,7 @@ const Layout = ({ children }) => {
             <IceCream className="logo-icon" />
           </div>
           <div className="logo-text">
-            <h1 className="logo-title">FrostTech</h1>
+            <h1 className="logo-title">ICE_BAY</h1>
             <p className="logo-subtitle">Ice Cream POS</p>
           </div>
         </div>
