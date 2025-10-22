@@ -1,0 +1,239 @@
+/* src/pages/Dashboard.css */
+.dashboard {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  margin-bottom: 32px;
+}
+
+.dashboard-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #f2f4f8;
+  margin: 0 0 8px 0;
+}
+
+.dashboard-subtitle {
+  color: #6b7280;
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Summary Cards Grid */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+@media (min-width: 768px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .summary-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.summary-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  padding: 24px;
+  transition: box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.summary-card-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.summary-text {
+  flex: 1;
+}
+
+.summary-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  margin: 0 0 8px 0;
+}
+
+.summary-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+.summary-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.summary-icon-blue {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+.summary-icon-green {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+.summary-icon-orange {
+  background-color: #ffedd5;
+  color: #ea580c;
+}
+
+.summary-icon-purple {
+  background-color: #f3e8ff;
+  color: #9333ea;
+}
+
+/* Quick Actions Grid */
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.action-card {
+  border-radius: 8px;
+  padding: 24px;
+  text-decoration: none;
+  color: white;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.action-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  color: white;
+  text-decoration: none;
+}
+
+.action-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.action-icon-wrapper {
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.action-text {
+  flex: 1;
+}
+
+.action-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.action-description {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+/* Action Card Colors */
+.action-card-blue {
+  background-color: #3b82f6;
+}
+
+.action-card-blue:hover {
+  background-color: #2563eb;
+}
+
+.action-card-green {
+  background-color: #22c55e;
+}
+
+.action-card-green:hover {
+  background-color: #16a34a;
+}
+
+.action-card-orange {
+  background-color: #f97316;
+}
+
+.action-card-orange:hover {
+  background-color: #ea580c;
+}
+
+.action-card-purple {
+  background-color: #a855f7;
+}
+
+.action-card-purple:hover {
+  background-color: #9333ea;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .dashboard {
+    padding: 16px;
+  }
+  
+  .dashboard-title {
+    font-size: 24px;
+  }
+  
+  .summary-card {
+    padding: 16px;
+  }
+  
+  .summary-value {
+    font-size: 20px;
+  }
+  
+  .action-card {
+    padding: 20px;
+  }
+  
+  .action-title {
+    font-size: 18px;
+  }
+}
