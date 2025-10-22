@@ -1,7 +1,7 @@
 // src/pages/BillHistory.jsx
 import React, { useState, useEffect } from 'react';
 import { Search, Calendar, FileText, ChevronLeft, ChevronRight, Edit, Trash2, Download, X, Tag, Plus, Minus } from 'lucide-react';
-import axios from 'axios';
+import axios from '../config/axios';
 import { useStock } from '../context/StockContext';
 import './BillHistory.css';
 

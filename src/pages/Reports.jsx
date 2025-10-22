@@ -12,7 +12,7 @@ import {
   ShoppingCart,
   Activity
 } from 'lucide-react';
-import axios from 'axios';
+import axios from '../config/axios';
 import './Reports.css';
 
 const CHANGE_TYPE = {

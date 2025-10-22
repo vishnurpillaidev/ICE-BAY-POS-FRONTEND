@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useStock } from '../context/StockContext';
 import { Plus, Trash2, Edit, Package, IndianRupee, Box, Loader } from 'lucide-react';
-import axios from 'axios';
+import axios from '../config/axios';
 import './StockManagement.css';
 
 const StockManagement = () => {
