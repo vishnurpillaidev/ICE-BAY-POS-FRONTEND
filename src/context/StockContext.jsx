@@ -1,6 +1,7 @@
 // src/context/StockContext.jsx
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from '../config/axios';
+import { useAuth } from './AuthContext';
 
 const StockContext = createContext();
 
@@ -16,6 +17,7 @@ export const StockProvider = ({ children }) => {
   const [stock, setStock] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { isAuthenticated, isInitialized } = useAuth();
 
   const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/stock`;
 
@@ -124,8 +126,10 @@ export const StockProvider = ({ children }) => {
 
   // Initialize stock on component mount
   useEffect(() => {
-    fetchStock();
-  }, []);
+    if(isAuthenticated && isInitialized) {
+      fetchStock();
+    }
+  }, [isAuthenticated, isInitialized]);
 
   const value = {
     stock,

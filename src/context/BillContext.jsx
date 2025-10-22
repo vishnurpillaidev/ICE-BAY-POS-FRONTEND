@@ -1,6 +1,7 @@
 // src/context/BillContext.jsx
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from '../config/axios.js';
+import { useAuth } from './AuthContext';
 
 const BillContext = createContext();
 
@@ -16,6 +17,7 @@ export const BillProvider = ({ children }) => {
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { isAuthenticated, isInitialized } = useAuth();
 
   const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/bill`;
 
@@ -143,8 +145,10 @@ export const BillProvider = ({ children }) => {
 
   // Initialize bills on component mount
   useEffect(() => {
-    fetchBills();
-  }, []);
+    if(isAuthenticated && isInitialized) { 
+      fetchBills();
+    }
+  }, [isAuthenticated, isInitialized]);
 
   const value = {
     bills,
