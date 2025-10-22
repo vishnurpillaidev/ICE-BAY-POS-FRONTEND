@@ -22,7 +22,7 @@ const Dashboard = () => {
         const todayBills = await fetchTodayBills();
         // console.log(todayBills)
         const todaysTotalSales = todayBills.length;
-        const todaysSalesAmount = todayBills.reduce((total, bill) => total + parseInt(bill.totalAmount), 0);
+        const todaysSalesAmount = todayBills.reduce((total, bill) => total + parseFloat(bill.totalAmount), 0);
 
         setTodayStats({
           totalSales: todaysTotalSales,
