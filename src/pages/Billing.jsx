@@ -133,11 +133,11 @@ const Billing = () => {
       // This will call the backend API via BillContext
       // Backend will automatically update the stock
       const savedBill = await addBill(billData);
-      
+      console.log(savedBill)
       // Refresh stock data to get updated quantities from backend
       await refreshStock();
       
-      alert(`Bill generated successfully! Bill Number: ${savedBill.billNumber}`);
+      alert(`Bill generated successfully! Bill Number: ${savedBill.bill_no}`);
       
       // Reset
       setCart([]);

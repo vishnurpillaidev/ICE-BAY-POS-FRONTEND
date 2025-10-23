@@ -1,24 +1,22 @@
 // src/pages/BillHistory.jsx
 import React, { useState, useEffect } from 'react';
 import { Search, Calendar, FileText, ChevronLeft, ChevronRight, Edit, Trash2, Download, X, Tag, Plus, Minus } from 'lucide-react';
-import axios from '../config/axios';
+import { useBills } from '../context/BillContext';
 import { useStock } from '../context/StockContext';
 import './BillHistory.css';
 
 const BillHistory = () => {
-  const { stock, refreshStock } = useStock();
-  const [bills, setBills] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const { refreshStock } = useStock();
+  const { 
+    bills, 
+    loading, 
+    error, 
+    pagination, 
+    fetchBills, 
+    deleteBill, 
+    updateBill 
+  } = useBills();
   
-  // Pagination state
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 0
-  });
-
   // Filter state
   const [filters, setFilters] = useState({
     search: '',
@@ -33,40 +31,19 @@ const BillHistory = () => {
   const [editingBill, setEditingBill] = useState(null);
   const [editLoading, setEditLoading] = useState(false);
 
-  const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/bill`;
-
-  // Fetch bills from API
-  const fetchBills = async (page = pagination.page, limit = pagination.limit) => {
+  // Fetch bills from context
+  const fetchBillsWithFilters = async (page = pagination.page) => {
     try {
-      setLoading(true);
-      setError('');
-
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: limit.toString()
-      });
-
-      if (filters.search) params.append('search', filters.search);
-      if (filters.startDate) params.append('startDate', filters.startDate);
-      if (filters.endDate) params.append('endDate', filters.endDate);
-
-      const response = await axios.get(`${API_BASE_URL}/allBills?${params.toString()}`);
+      await fetchBills(
+        page, 
+        pagination.limit, 
+        filters.search, 
+        filters.startDate, 
+        filters.endDate
+      );
       await refreshStock();
-      if (response.data.status && response.data.data) {
-        setBills(response.data.data.data);
-        setPagination({
-          page: response.data.data.page,
-          limit: response.data.data.limit,
-          total: response.data.data.total,
-          totalPages: response.data.data.totalPages
-        });
-      }
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch bills';
-      setError(errorMessage);
       console.error('Error fetching bills:', err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -80,8 +57,7 @@ const BillHistory = () => {
 
   // Apply filters
   const applyFilters = () => {
-    setPagination(prev => ({ ...prev, page: 1 }));
-    fetchBills(1);
+    fetchBillsWithFilters(1);
   };
 
   // Clear filters
@@ -91,14 +67,13 @@ const BillHistory = () => {
       startDate: '',
       endDate: ''
     });
-    setPagination(prev => ({ ...prev, page: 1 }));
+    fetchBillsWithFilters(1);
   };
 
   // Pagination handlers
   const goToPage = (page) => {
     if (page >= 1 && page <= pagination.totalPages) {
-      setPagination(prev => ({ ...prev, page }));
-      fetchBills(page);
+      fetchBillsWithFilters(page);
     }
   };
 
@@ -109,19 +84,11 @@ const BillHistory = () => {
     }
 
     try {
-      setLoading(true);
-      await axios.post(`${API_BASE_URL}/deleteBill/${billId}`);
-      
-      // Refresh the bills list
-      await fetchBills(pagination.page);
+      await deleteBill(billId);
+      await refreshStock();
       alert('Bill deleted successfully!');
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Failed to delete bill';
-      setError(errorMessage);
-      alert(`Error: ${errorMessage}`);
-      console.error('Error deleting bill:', err);
-    } finally {
-      setLoading(false);
+      alert(`Error: ${err.message}`);
     }
   };
 
@@ -196,7 +163,6 @@ const BillHistory = () => {
   const handleSaveEdit = async () => {
     if (!editingBill) return;
 
-    // Validate that at least one item has quantity > 0
     const hasValidItems = editingBill.items.some(item => item.quantity > 0);
     if (!hasValidItems) {
       alert('Bill must have at least one item with quantity greater than 0');
@@ -206,9 +172,7 @@ const BillHistory = () => {
     try {
       setEditLoading(true);
 
-      // Prepare data for API
       const editData = {
-        bill_id: editingBill.id,
         total_discount: editingBill.total_discount,
         items: editingBill.items.map(item => ({
           variant_id: item.variant_id,
@@ -216,22 +180,13 @@ const BillHistory = () => {
         }))
       };
 
-      // Call edit API
-      const response = await axios.put(`${API_BASE_URL}/editBill`, editData);
-      
-      if (response.data.message) {
-        alert('Bill updated successfully!');
-        setShowEditBill(false);
-        setEditingBill(null);
-        
-        // Refresh the bills list to get updated data
-        await fetchBills(pagination.page);
-      }
+      await updateBill(editingBill.id, editData);
+      await refreshStock();
+      alert('Bill updated successfully!');
+      setShowEditBill(false);
+      setEditingBill(null);
     } catch (err) {
-      const errorMessage = err.response?.data?.message || 'Failed to update bill';
-      setError(errorMessage);
-      alert(`Error: ${errorMessage}`);
-      console.error('Error updating bill:', err);
+      alert(`Error: ${err.message}`);
     } finally {
       setEditLoading(false);
     }
@@ -270,7 +225,7 @@ const BillHistory = () => {
 
   // Initial fetch
   useEffect(() => {
-    fetchBills();
+    fetchBillsWithFilters();
   }, []);
 
   // Generate page numbers for pagination

@@ -1,12 +1,12 @@
 // src/pages/StockManagement.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useStock } from '../context/StockContext';
 import { Plus, Trash2, Edit, Package, IndianRupee, Box, Loader } from 'lucide-react';
-import axios from '../config/axios';
 import './StockManagement.css';
 
 const StockManagement = () => {
-  const { stock, addItem, updateItem, deleteItem, setStock } = useStock();
+  const { stock, addItem, updateItem, deleteItem, loading, error: contextError } = useStock();
+  
   const [newItem, setNewItem] = useState({
     name: '',
     description: '',
@@ -14,48 +14,11 @@ const StockManagement = () => {
   });
   const [editingItem, setEditingItem] = useState(null);
   const [editForm, setEditForm] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false); // New state for save button loading
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  // API base URL
-  const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/stock`;
-
-  // Fetch stock from API on component mount
-  useEffect(() => {
-    fetchStock();
-  }, []);
-
-  const fetchStock = async () => {
-    try {
-      setLoading(true);
-      const response = await axios.get(`${API_BASE_URL}/allStocks`);
-      
-      // Transform the API response to match your application's data structure
-      const fetchedStock = response.data.data.data.map(item => ({
-        id: item.id || item._id,
-        name: item.name,
-        description: item.description,
-        variants: item.variants.map(variant => ({
-          variant_id: variant.id,
-          variant_name: variant.variant_name,
-          price: variant.price,
-          stock_value: variant.stock_value,
-          quantity: variant.quantity,
-          name: variant.variant_name
-        }))
-      }));
-      
-      // Update the stock context with fetched data
-      setStock(fetchedStock);
-      
-    } catch (err) {
-      setError('Failed to fetch stock data');
-      console.error('Error fetching stock:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Use context loading and error states
+  const errorToDisplay = contextError || error;
 
   const addVariant = () => {
     setNewItem(prev => ({
@@ -125,7 +88,7 @@ const StockManagement = () => {
     }
 
     try {
-      setSaving(true); // Start loading
+      setSaving(true);
       const itemToSave = {
         name: newItem.name.trim(),
         description: newItem.description.trim(),
@@ -137,7 +100,6 @@ const StockManagement = () => {
         }))
       };
 
-      // Use context method which handles API call and state update
       await addItem(itemToSave);
       
       // Reset form
@@ -149,10 +111,9 @@ const StockManagement = () => {
       
       alert('Item added successfully!');
     } catch (err) {
-      // Error is already handled in context
       console.error('Error adding item:', err);
     } finally {
-      setSaving(false); // Stop loading regardless of success or error
+      setSaving(false);
     }
   };
 
@@ -209,7 +170,7 @@ const StockManagement = () => {
     }
 
     try {
-      setSaving(true); // Start loading for edit save
+      setSaving(true);
       const itemToUpdate = {
         name: editForm.name.trim(),
         description: editForm.description,
@@ -230,7 +191,7 @@ const StockManagement = () => {
     } catch (err) {
       console.error('Error updating item:', err);
     } finally {
-      setSaving(false); // Stop loading
+      setSaving(false);
     }
   };
 
@@ -268,9 +229,9 @@ const StockManagement = () => {
         </div>
       </div>
 
-      {error && (
+      {errorToDisplay && (
         <div className="error-message">
-          {error}
+          {errorToDisplay}
         </div>
       )}
 
@@ -443,7 +404,7 @@ const StockManagement = () => {
           </div>
           
           <div className="stock-list">
-            {stock.length === 0 ? (
+            {stock.length === 0 && !loading ? (
               <div className="empty-state">
                 <Box className="empty-icon" />
                 <h3>No Items in Stock</h3>

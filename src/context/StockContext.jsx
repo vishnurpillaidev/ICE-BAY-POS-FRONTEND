@@ -17,12 +17,18 @@ export const StockProvider = ({ children }) => {
   const [stock, setStock] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { isAuthenticated, isInitialized, token } = useAuth();
 
   const API_BASE_URL = `${import.meta.env.VITE_API_BASE_URL}/stock`;
 
   // Fetch stock from backend
   const fetchStock = async (page = 1, limit = 100) => {
+    // Don't attempt to fetch if not authenticated
+    if (!isAuthenticated || !token) {
+      console.log('Not authenticated, skipping stock fetch');
+      return;
+    }
+
     try {
       setLoading(true);
       const response = await axios.get(`${API_BASE_URL}/allStocks`);
@@ -49,7 +55,11 @@ export const StockProvider = ({ children }) => {
       const errorMessage = err.response?.data?.message || 'Failed to fetch stock data';
       setError(errorMessage);
       console.error('Error fetching stock:', err);
-      throw err;
+      
+      // If it's an auth error, don't throw - let the auth context handle it
+      if (err.response?.status !== 401) {
+        throw err;
+      }
     } finally {
       setLoading(false);
     }
@@ -57,6 +67,10 @@ export const StockProvider = ({ children }) => {
 
   // Add item to stock and sync with backend
   const addItem = async (item) => {
+    if (!isAuthenticated || !token) {
+      throw new Error('Not authenticated');
+    }
+
     try {
       setLoading(true);
       const response = await axios.post(`${API_BASE_URL}/addStock`, item);
@@ -78,6 +92,10 @@ export const StockProvider = ({ children }) => {
 
   // Update item in stock and sync with backend
   const updateItem = async (id, updatedItem) => {
+    if (!isAuthenticated || !token) {
+      throw new Error('Not authenticated');
+    }
+
     try {
       setLoading(true);
   
@@ -100,6 +118,10 @@ export const StockProvider = ({ children }) => {
 
   // Delete item from stock and sync with backend
   const deleteItem = async (id) => {
+    if (!isAuthenticated || !token) {
+      throw new Error('Not authenticated');
+    }
+
     try {
       setLoading(true);
       // Sync with backend
@@ -121,15 +143,18 @@ export const StockProvider = ({ children }) => {
 
   // Refresh stock data (useful after bill generation)
   const refreshStock = async () => {
-    await fetchStock();
+    if (isAuthenticated && token) {
+      await fetchStock();
+    }
   };
 
-  // Initialize stock on component mount
+  // Initialize stock on component mount - only when authenticated AND initialized AND has token
   useEffect(() => {
-    if(isAuthenticated && isInitialized) {
+    if (isAuthenticated && isInitialized && token) {
+      console.log('Fetching stock with token:', token ? 'yes' : 'no');
       fetchStock();
     }
-  }, [isAuthenticated, isInitialized]);
+  }, [isAuthenticated, isInitialized, token]);
 
   const value = {
     stock,
@@ -139,7 +164,7 @@ export const StockProvider = ({ children }) => {
     addItem,
     updateItem,
     deleteItem,
-    refreshStock, // Only refresh, don't update stock manually
+    refreshStock,
     fetchStock,
   };
 

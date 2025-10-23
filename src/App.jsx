@@ -1,6 +1,6 @@
-// src/App.jsx (example)
+// src/App.jsx
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { StockProvider } from './context/StockContext';
 import { BillProvider } from './context/BillContext';
@@ -15,61 +15,30 @@ import Reports from './pages/Reports';
 
 function App() {
   return (
-    <AuthProvider>
-      <StockProvider>
-        <BillProvider>
-          <Router>
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              
-              {/* Protected Routes */}
-              <Route path="/" element={
-                <ProtectedRoute>
+    <Router>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={
+            <ProtectedRoute>
+              <StockProvider>
+                <BillProvider>
                   <Layout>
-                    <Dashboard />
+                    <Routes>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/stock" element={<StockManagement />} />
+                      <Route path="/billing" element={<Billing />} />
+                      <Route path="/bills" element={<BillHistory />} />
+                      <Route path="/reports" element={<Reports />} />
+                    </Routes>
                   </Layout>
-                </ProtectedRoute>
-              } />
-              
-              <Route path="/stock" element={
-                <ProtectedRoute>
-                  <Layout>
-                    <StockManagement />
-                  </Layout>
-                </ProtectedRoute>
-              } />
-              
-              <Route path="/billing" element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Billing />
-                  </Layout>
-                </ProtectedRoute>
-              } />
-              
-              <Route path="/bills" element={
-                <ProtectedRoute>
-                  <Layout>
-                    <BillHistory />
-                  </Layout>
-                </ProtectedRoute>
-              } />
-              
-              <Route path="/reports" element={
-                <ProtectedRoute>
-                  <Layout>
-                    <Reports />
-                  </Layout>
-                </ProtectedRoute>
-              } />
-
-              {/* Catch all route */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Router>
-        </BillProvider>
-      </StockProvider>
-    </AuthProvider>
+                </BillProvider>
+              </StockProvider>
+            </ProtectedRoute>
+          } />
+        </Routes>
+      </AuthProvider>
+    </Router>
   );
 }
 

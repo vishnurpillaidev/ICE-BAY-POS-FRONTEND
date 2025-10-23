@@ -22,66 +22,53 @@ export const AuthProvider = ({ children }) => {
 
   // Set up axios interceptor for token
   useEffect(() => {
-    let requestInterceptor;
-    let responseInterceptor;
-
-    const setupInterceptors = () => {
-      // Request interceptor to add token
-      requestInterceptor = axiosInstance.interceptors.request.use(
-        (config) => {
-          if (token && !config.url.includes('/auth/')) {
-            config.headers.Authorization = `Bearer ${token}`;
-          }
-          return config;
-        },
-        (error) => {
-          return Promise.reject(error);
+    const requestInterceptor = axiosInstance.interceptors.request.use(
+      (config) => {
+        if (token && !config.url?.includes('/auth/')) {
+          config.headers.Authorization = `Bearer ${token}`;
         }
-      );
+        return config;
+      },
+      (error) => {
+        return Promise.reject(error);
+      }
+    );
 
-      // Response interceptor to handle token refresh
-      responseInterceptor = axiosInstance.interceptors.response.use(
-        (response) => response,
-        async (error) => {
-          const originalRequest = error.config;
+    const responseInterceptor = axiosInstance.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        const originalRequest = error.config;
 
-          if (error.response?.status === 401 && 
-              !originalRequest._retry && 
-              !originalRequest.url.includes('/auth/refreshToken')) {
-            originalRequest._retry = true;
+        if (error.response?.status === 401 && 
+            !originalRequest._retry && 
+            !originalRequest.url?.includes('/auth/refreshToken')) {
+          originalRequest._retry = true;
 
-            try {
-              const response = await axiosInstance.post(`${API_BASE_URL}/refreshToken`, {}, {
-                withCredentials: true
-              });
-              
-              const newToken = response.data.accessToken;
-              setToken(newToken);
-              localStorage.setItem('token', newToken);
-              
-              // Retry the original request with new token
-              originalRequest.headers.Authorization = `Bearer ${newToken}`;
-              return axiosInstance(originalRequest);
-            } catch (refreshError) {
-              // Refresh failed, logout user
-              await logout();
-              return Promise.reject(refreshError);
-            }
+          try {
+            const response = await axiosInstance.post(`${API_BASE_URL}/refreshToken`, {}, {
+              withCredentials: true
+            });
+            
+            const newToken = response.data.accessToken;
+            setToken(newToken);
+            localStorage.setItem('token', newToken);
+            
+            // Retry the original request with new token
+            originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            return axiosInstance(originalRequest);
+          } catch (refreshError) {
+            // Refresh failed, logout user
+            await logout();
+            return Promise.reject(refreshError);
           }
-          return Promise.reject(error);
         }
-      );
-    };
-
-    setupInterceptors();
+        return Promise.reject(error);
+      }
+    );
 
     return () => {
-      if (requestInterceptor) {
-        axiosInstance.interceptors.request.eject(requestInterceptor);
-      }
-      if (responseInterceptor) {
-        axiosInstance.interceptors.response.eject(responseInterceptor);
-      }
+      axiosInstance.interceptors.request.eject(requestInterceptor);
+      axiosInstance.interceptors.response.eject(responseInterceptor);
     };
   }, [token]);
 
@@ -126,12 +113,17 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
+      setLoading(true);
       const response = await axiosInstance.post(`${API_BASE_URL}/login`, {
         username,
         password
       });
 
       const { accessToken, user: userData } = response.data;
+
+      if (!accessToken) {
+        throw new Error('No access token received');
+      }
 
       // Store access token in localStorage
       localStorage.setItem('token', accessToken);
@@ -140,10 +132,18 @@ export const AuthProvider = ({ children }) => {
 
       return { success: true, data: response.data };
     } catch (error) {
+      console.error('Login error:', error);
+      // Clear any invalid token
+      localStorage.removeItem('token');
+      setToken(null);
+      setUser(null);
+      
       return { 
         success: false, 
-        error: error.response?.data?.message || 'Login failed' 
+        error: error.response?.data?.message || error.message || 'Login failed' 
       };
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -171,7 +171,7 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     loading,
-    isInitialized, // Add this to know when auth is fully set up
+    isInitialized,
     isAuthenticated: !!token && !!user
   };
 

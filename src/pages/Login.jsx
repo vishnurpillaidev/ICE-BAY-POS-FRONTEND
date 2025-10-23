@@ -59,7 +59,7 @@ const Login = () => {
           <div className="login-header">
             <div className="logo">
               <IceCream className="logo-icon" />
-              <h1 className="logo-text">FrostTech</h1>
+              <h1 className="logo-text">ICE BAY</h1>
             </div>
             <p className="login-subtitle">Ice Cream POS System</p>
           </div>
