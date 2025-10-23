@@ -117,7 +117,7 @@ export const AuthProvider = ({ children }) => {
       const response = await axiosInstance.post(`${API_BASE_URL}/login`, {
         username,
         password
-      });
+      }, { withCredentials: true });
 
       const { accessToken, user: userData } = response.data;
 
@@ -152,7 +152,8 @@ export const AuthProvider = ({ children }) => {
       // Call logout endpoint if you have one
       if (token) {
         await axiosInstance.post(`${API_BASE_URL}/logout`, {}, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true
         });
       }
     } catch (error) {
